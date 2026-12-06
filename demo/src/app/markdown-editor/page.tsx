@@ -10,7 +10,10 @@ export default function MarkdownEditorPage() {
         A markdown editor with a restricted toolbar (headings, bold, italics,
         lists, links) backed by a hidden input, so it participates in normal
         form submission via its <code>name</code> prop. Its <code>id</code> goes
-        on the text area, so a <code>&lt;label htmlFor&gt;</code> names it.
+        on the text area, so a <code>&lt;label htmlFor&gt;</code> names it. The
+        preview pane renders through <code>Markdown</code>, so raw HTML and
+        unsupported syntax such as tables show up exactly as they will once
+        saved.
       </p>
       <form className="mb-4">
         <label className="form-label" htmlFor="description">
@@ -20,7 +23,7 @@ export default function MarkdownEditorPage() {
           id="description"
           name="description"
           defaultValue={
-            "# Welcome\n\nThis is **bold** text with a [link](https://example.com) and:\n\n- one\n- two\n- three"
+            '# Welcome\n\nThis is **bold** text with a [link](https://example.com) and:\n\n- one\n- two\n- three\n\n<p style="color: red">Raw HTML is not rendered.</p>'
           }
           locale="en"
           rows={10}

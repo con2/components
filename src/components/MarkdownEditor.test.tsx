@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import Markdown from "./Markdown";
 import MarkdownEditor from "./MarkdownEditor";
 
 describe("MarkdownEditor", () => {
@@ -53,5 +54,36 @@ describe("MarkdownEditor", () => {
       "data-color-mode",
       "light",
     );
+  });
+
+  it("previews raw HTML the way Markdown renders it, without inline styles", () => {
+    const { container } = render(
+      <MarkdownEditor
+        name="description"
+        locale="en"
+        defaultValue={'<p style="color: red">styled</p>\n\n**bold**'}
+      />,
+    );
+    const preview = container.querySelector(".w-md-editor-preview");
+    expect(preview?.querySelector("strong")?.textContent).toBe("bold");
+    expect(preview?.querySelector("[style]")).toBeNull();
+
+    const rendered = render(
+      <Markdown input={'<p style="color: red">styled</p>\n\n**bold**'} />,
+    );
+    expect(preview?.querySelector(".wmde-markdown")?.innerHTML).toBe(
+      rendered.container.innerHTML,
+    );
+  });
+
+  it("leaves table syntax unrendered in the preview", () => {
+    const { container } = render(
+      <MarkdownEditor
+        name="description"
+        locale="en"
+        defaultValue={"| a |\n| - |\n| b |"}
+      />,
+    );
+    expect(container.querySelector(".w-md-editor-preview table")).toBeNull();
   });
 });

@@ -16,6 +16,8 @@ import {
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
 
+import Markdown from "./Markdown";
+
 /// These labels are generic and not worth asking every caller to supply a
 /// translation for - inlined here instead of a required prop. The editor's own
 /// toolbar labels are English only.
@@ -168,6 +170,17 @@ function subscribeToThemeChanges(onChange: () => void) {
   return () => observer.disconnect();
 }
 
+// The preview must go through <Markdown> so that it shows exactly what the saved
+// text will render as. The editor's stock preview renders raw HTML and all of GFM,
+// which <Markdown> drops.
+function renderPreview(source: string) {
+  return (
+    <div className="wmde-markdown wmde-markdown-color">
+      <Markdown input={source} />
+    </div>
+  );
+}
+
 /// Follows Bootstrap's colour mode (`data-bs-theme` on the nearest ancestor that
 /// has one); light when no ancestor sets it.
 function useColorMode(element: React.RefObject<HTMLElement | null>) {
@@ -264,6 +277,7 @@ export default function MarkdownEditor({
         textareaProps={{ id, readOnly, maxLength }}
         commands={buildToolbarCommands(labels)}
         extraCommands={buildExtraCommands(labels)}
+        components={{ preview: renderPreview }}
       />
       {maxLength !== undefined && (
         <small className={atLimit ? "text-danger" : "text-muted"}>
